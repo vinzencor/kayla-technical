@@ -1,0 +1,482 @@
+{
+  "info": {
+    "name": "B2B Healthcare API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Full onboarding and RBAC flow for multi-tenant NestJS healthcare backend"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000"
+    },
+    {
+      "key": "tenantSlug",
+      "value": "tenant1"
+    },
+    {
+      "key": "platformToken",
+      "value": ""
+    },
+    {
+      "key": "tenantAdminToken",
+      "value": ""
+    },
+    {
+      "key": "tenantUserToken",
+      "value": ""
+    },
+    {
+      "key": "tenantUserId",
+      "value": ""
+    },
+    {
+      "key": "patientRecordId",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "Admin",
+      "item": [
+        {
+          "name": "Auth",
+          "item": [
+            {
+              "name": "Platform Admin Login",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "const data = pm.response.json();",
+                      "if (data.data && data.data.accessToken) {",
+                      "  pm.collectionVariables.set('platformToken', data.data.accessToken);",
+                      "}"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"email\": \"rahul@gmail.com\",\n  \"password\": \"123456789\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/auth/platform/login",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "auth",
+                    "platform",
+                    "login"
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "Tenants",
+          "item": [
+            {
+              "name": "Create Tenant",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{platformToken}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"Tenant One Hospital Group\",\n  \"slug\": \"{{tenantSlug}}\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/tenants",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "tenants"
+                  ]
+                }
+              }
+            },
+            {
+              "name": "View Tenants",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{platformToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/tenants",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "tenants"
+                  ]
+                }
+              }
+            },
+            {
+              "name": "Create Tenant Admin",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{platformToken}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"fullName\": \"Tenant One Admin\",\n  \"email\": \"tenant.admin@tenant1.com\",\n  \"password\": \"StrongPass123\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/tenants/{{tenantSlug}}/admins",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "tenants",
+                    "{{tenantSlug}}",
+                    "admins"
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Tenant1",
+      "item": [
+        {
+          "name": "Auth",
+          "item": [
+            {
+              "name": "Tenant Admin Login",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "const data = pm.response.json();",
+                      "if (data.data && data.data.accessToken) {",
+                      "  pm.collectionVariables.set('tenantAdminToken', data.data.accessToken);",
+                      "}"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"tenantSlug\": \"{{tenantSlug}}\",\n  \"email\": \"tenant.admin@tenant1.com\",\n  \"password\": \"StrongPass123\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/auth/tenant/login",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "auth",
+                    "tenant",
+                    "login"
+                  ]
+                }
+              }
+            },
+            {
+              "name": "Tenant User Login",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "const data = pm.response.json();",
+                      "if (data.data && data.data.accessToken) {",
+                      "  pm.collectionVariables.set('tenantUserToken', data.data.accessToken);",
+                      "}"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"tenantSlug\": \"{{tenantSlug}}\",\n  \"email\": \"doctor1@tenant1.com\",\n  \"password\": \"StrongPass123\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/auth/tenant/login",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "auth",
+                    "tenant",
+                    "login"
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "Users",
+          "item": [
+            {
+              "name": "Create Hospital User",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "const data = pm.response.json();",
+                      "if (data.data && data.data.id) {",
+                      "  pm.collectionVariables.set('tenantUserId', data.data.id);",
+                      "}"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{tenantAdminToken}}"
+                  },
+                  {
+                    "key": "tenant-id",
+                    "value": "{{tenantSlug}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"fullName\": \"Doctor One\",\n  \"email\": \"doctor1@tenant1.com\",\n  \"password\": \"StrongPass123\",\n  \"role\": \"doctor\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/users",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "users"
+                  ]
+                }
+              }
+            },
+            {
+              "name": "Assign Role to Hospital User",
+              "request": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{tenantAdminToken}}"
+                  },
+                  {
+                    "key": "tenant-id",
+                    "value": "{{tenantSlug}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"role\": \"manager\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/users/{{tenantUserId}}/role",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "users",
+                    "{{tenantUserId}}",
+                    "role"
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "Patients",
+          "item": [
+            {
+              "name": "List Patients",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{tenantUserToken}}"
+                  },
+                  {
+                    "key": "tenant-id",
+                    "value": "{{tenantSlug}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/patients",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "patients"
+                  ]
+                }
+              }
+            },
+            {
+              "name": "Create Patient Record",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "const data = pm.response.json();",
+                      "if (data.data && data.data.id) {",
+                      "  pm.collectionVariables.set('patientRecordId', data.data.id);",
+                      "}"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{tenantUserToken}}"
+                  },
+                  {
+                    "key": "tenant-id",
+                    "value": "{{tenantSlug}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"patientId\": \"P-9001\",\n  \"diagnosis\": \"Asthma\",\n  \"status\": \"active\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/patients",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "patients"
+                  ]
+                }
+              }
+            },
+            {
+              "name": "Update Patient Record",
+              "request": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{tenantUserToken}}"
+                  },
+                  {
+                    "key": "tenant-id",
+                    "value": "{{tenantSlug}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"status\": \"under_review\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/patients/{{patientRecordId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "patients",
+                    "{{patientRecordId}}"
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Common",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/health",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "health"
+          ]
+        }
+      }
+    }
+  ]
+}

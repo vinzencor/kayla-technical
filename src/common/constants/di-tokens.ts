@@ -1,0 +1,2 @@
+export const TENANT_ID = 'TENANT_ID';
+export const TENANT_DATA_SOURCE = 'TENANT_DATA_SOURCE';
